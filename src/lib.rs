@@ -23,7 +23,7 @@ use core::{
     ops::Range,
     ptr::{self, NonNull, slice_from_raw_parts_mut},
 };
-pub use physical::PhysicalInstance;
+pub use physical::{PhysicalInstance, Pointee};
 use zerocopy::{FromBytes, Immutable, IntoBytes};
 
 /// A unique owned pointer to the registers of some MMIO device.
@@ -77,10 +77,12 @@ impl<T: ?Sized> UniqueMmioPointer<'_, T> {
     ///
     /// # Safety
     ///
-    /// `regs` must be a properly aligned and valid pointer to some MMIO address space of type T,
+    /// `regs` must be a properly aligned and valid pointer to some MMIO address space of type `T`,
     /// which is mapped as device memory and valid to read and write from any thread with volatile
     /// operations. There must not be any other aliases which are used to access the same MMIO
-    /// region while this `UniqueMmioPointer` exists.
+    /// region while this `UniqueMmioPointer` exists, nor must there be any `PhysicalInstance` for
+    /// it (except perhaps one exclusively borrowed for the entire lifetime of this
+    /// `UniqueMmioPointer`).
     ///
     /// If `T` contains any fields wrapped in [`ReadOnly`], [`WriteOnly`] or [`ReadWrite`] then they
     /// must indeed be safe to perform MMIO reads or writes on.
