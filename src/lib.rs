@@ -18,7 +18,7 @@ pub use crate::backend::mmio_ops::MmioOps;
 use crate::fields::{ReadOnly, ReadPure, ReadPureWrite, ReadWrite, WriteOnly};
 use core::{
     array,
-    fmt::Debug,
+    fmt::{self, Debug, Formatter},
     marker::PhantomData,
     ops::Range,
     ptr::{self, NonNull, slice_from_raw_parts_mut},
@@ -39,7 +39,7 @@ pub struct UniqueMmioPointer<'a, T: ?Sized>(SharedMmioPointer<'a, T>);
 // T.
 
 impl<T: ?Sized> Debug for UniqueMmioPointer<'_, T> {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    fn fmt(&self, f: &mut Formatter) -> fmt::Result {
         f.debug_tuple("UniqueMmioPointer")
             .field(&self.0.regs)
             .finish()
@@ -716,7 +716,7 @@ pub struct SharedMmioPointer<'a, T: ?Sized> {
 // T.
 
 impl<T: ?Sized> Debug for SharedMmioPointer<'_, T> {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    fn fmt(&self, f: &mut Formatter) -> fmt::Result {
         f.debug_tuple("SharedMmioPointer")
             .field(&self.regs)
             .finish()
