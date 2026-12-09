@@ -54,6 +54,24 @@ impl<T: ?Sized> PartialEq for UniqueMmioPointer<'_, T> {
 
 impl<T: ?Sized> Eq for UniqueMmioPointer<'_, T> {}
 
+impl<T: ?Sized> From<UniqueMmioPointer<'_, T>> for NonNull<T> {
+    fn from(value: UniqueMmioPointer<'_, T>) -> Self {
+        value.0.regs
+    }
+}
+
+impl<T: ?Sized> From<UniqueMmioPointer<'_, T>> for *mut T {
+    fn from(value: UniqueMmioPointer<'_, T>) -> Self {
+        value.0.regs.as_ptr()
+    }
+}
+
+impl<T: ?Sized> From<UniqueMmioPointer<'_, T>> for *const T {
+    fn from(value: UniqueMmioPointer<'_, T>) -> Self {
+        value.0.regs.as_ptr()
+    }
+}
+
 impl<T: ?Sized> UniqueMmioPointer<'_, T> {
     /// Creates a new `UniqueMmioPointer` from a non-null raw pointer.
     ///
@@ -738,6 +756,12 @@ impl<T: ?Sized> Clone for SharedMmioPointer<'_, T> {
 }
 
 impl<T: ?Sized> Copy for SharedMmioPointer<'_, T> {}
+
+impl<T: ?Sized> From<SharedMmioPointer<'_, T>> for *const T {
+    fn from(value: SharedMmioPointer<'_, T>) -> Self {
+        value.regs.as_ptr()
+    }
+}
 
 impl<'a, T: ?Sized> SharedMmioPointer<'a, T> {
     /// Creates a new `SharedMmioPointer` with the same lifetime as this one.

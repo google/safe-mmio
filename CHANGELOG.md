@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Improvements
+
+- Added `From` implementations to convert `UniqueMmioPointer<T>` to `NonNull<T>`, `*mut T` or
+  `*const T`, and `SharedMmioPointer<T>` to `*const T`.
+
 ## 0.4.1
 
 ### Bugfixes
