@@ -23,7 +23,7 @@ use core::{
     ops::Range,
     ptr::{self, NonNull, slice_from_raw_parts_mut},
 };
-pub use physical::PhysicalInstance;
+pub use physical::{PhysicalInstance, Pointee};
 use zerocopy::{FromBytes, Immutable, IntoBytes};
 
 /// A unique owned pointer to the registers of some MMIO device.
@@ -54,15 +54,35 @@ impl<T: ?Sized> PartialEq for UniqueMmioPointer<'_, T> {
 
 impl<T: ?Sized> Eq for UniqueMmioPointer<'_, T> {}
 
+impl<T: ?Sized> From<UniqueMmioPointer<'_, T>> for NonNull<T> {
+    fn from(value: UniqueMmioPointer<'_, T>) -> Self {
+        value.0.regs
+    }
+}
+
+impl<T: ?Sized> From<UniqueMmioPointer<'_, T>> for *mut T {
+    fn from(value: UniqueMmioPointer<'_, T>) -> Self {
+        value.0.regs.as_ptr()
+    }
+}
+
+impl<T: ?Sized> From<UniqueMmioPointer<'_, T>> for *const T {
+    fn from(value: UniqueMmioPointer<'_, T>) -> Self {
+        value.0.regs.as_ptr()
+    }
+}
+
 impl<T: ?Sized> UniqueMmioPointer<'_, T> {
     /// Creates a new `UniqueMmioPointer` from a non-null raw pointer.
     ///
     /// # Safety
     ///
-    /// `regs` must be a properly aligned and valid pointer to some MMIO address space of type T,
+    /// `regs` must be a properly aligned and valid pointer to some MMIO address space of type `T`,
     /// which is mapped as device memory and valid to read and write from any thread with volatile
     /// operations. There must not be any other aliases which are used to access the same MMIO
-    /// region while this `UniqueMmioPointer` exists.
+    /// region while this `UniqueMmioPointer` exists, nor must there be any `PhysicalInstance` for
+    /// it (except perhaps one exclusively borrowed for the entire lifetime of this
+    /// `UniqueMmioPointer`).
     ///
     /// If `T` contains any fields wrapped in [`ReadOnly`], [`WriteOnly`] or [`ReadWrite`] then they
     /// must indeed be safe to perform MMIO reads or writes on.
@@ -738,6 +758,12 @@ impl<T: ?Sized> Clone for SharedMmioPointer<'_, T> {
 }
 
 impl<T: ?Sized> Copy for SharedMmioPointer<'_, T> {}
+
+impl<T: ?Sized> From<SharedMmioPointer<'_, T>> for *const T {
+    fn from(value: SharedMmioPointer<'_, T>) -> Self {
+        value.regs.as_ptr()
+    }
+}
 
 impl<'a, T: ?Sized> SharedMmioPointer<'a, T> {
     /// Creates a new `SharedMmioPointer` with the same lifetime as this one.

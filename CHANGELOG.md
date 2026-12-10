@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Improvements
+
+- Added `From` implementations to convert `UniqueMmioPointer<T>` to `NonNull<T>`, `*mut T` or
+  `*const T`, and `SharedMmioPointer<T>` to `*const T`.
+- Allow `PhysicalInstance<[T]>` to be used, via the new `Pointee` trait. Added new methods
+  `size_of_val`, `metadata` and `new_with_metadata` to `PhysicalInstance` to support this.
+
 ## 0.4.1
 
 ### Bugfixes
